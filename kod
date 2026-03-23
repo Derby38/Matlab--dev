@@ -1,0 +1,37 @@
+clc; clear; close all;
+
+%% Kullanıcıdan giriş
+x = input('x değerini girin: ');           % x değeri
+n = input('Terim sayısı (n): ');           % Taylor terim sayısı
+
+%% Taylor serisi ile hesaplama (for döngüsü zorunlu)
+toplam = 0; fakt = 1;                      % başlangıç: 0! = 1
+for k = 0:n-1
+    toplam = toplam + x^k / fakt;          % k. terimi ekle
+    fakt = fakt * (k+1);                   % bir sonraki faktöriyel
+end
+
+%% Karşılaştırma
+gercek = exp(x);                           % sadece karşılaştırma için
+fprintf('Taylor: %.10f\nGerçek: %.10f\nHata: %.2e\n', toplam, gercek, abs(gercek-toplam));
+
+%% Grafik (kısa ve güzel)
+t = linspace(x-4, x+4, 400);               % x etrafında aralık
+plot(t, exp(t), 'b', 'LineWidth', 2); hold on;
+
+yaklasim = zeros(size(t));
+for i = 1:length(t)
+    s = 0; f = 1;
+    for k = 0:n-1
+        s = s + t(i)^k / f;
+        f = f*(k+1);
+    end
+    yaklasim(i) = s;
+end
+plot(t, yaklasim, 'r--', 'LineWidth', 1.5);
+plot(x, toplam, 'ro', 'MarkerFaceColor','r');
+
+xlabel('x'); ylabel('y');
+title(sprintf('e^x ve Taylor Yaklaşımı (n=%d)', n));
+legend('Gerçek e^x', 'Taylor Yaklaşımı', 'Hesaplanan nokta');
+grid on; hold off;
